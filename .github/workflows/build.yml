@@ -55,3 +55,7 @@ jobs:
             ${{ env.IMAGE_PREFIX }}-${{ matrix.service.name }}:${{ env.SHORT_SHA }}
             ${{ env.IMAGE_PREFIX }}-${{ matrix.service.name }}:${{ github.ref_name }}
             ${{ env.IMAGE_PREFIX }}-${{ matrix.service.name }}:latest
+          build-args: |
+            VITE_API_URL=${{ vars.VITE_API_URL }}
+            VITE_SOCKET_URL=${{ vars.VITE_SOCKET_URL }}
+            VITE_PUBLIC_ORIGIN=${{ vars.VITE_PUBLIC_ORIGIN }}

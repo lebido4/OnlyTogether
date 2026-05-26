@@ -1,9 +1,20 @@
 FROM node:20-alpine
 
 WORKDIR /app/frontend
+
 COPY frontend/package*.json ./
 RUN npm install
 
 COPY frontend ./
+
+ARG VITE_API_URL
+ARG VITE_SOCKET_URL
+ARG VITE_PUBLIC_ORIGIN
+
+ENV VITE_API_URL=$VITE_API_URL
+ENV VITE_SOCKET_URL=$VITE_SOCKET_URL
+ENV VITE_PUBLIC_ORIGIN=$VITE_PUBLIC_ORIGIN
+
 EXPOSE 5173
-CMD ["npm", "run", "dev"]
+
+CMD ["npm", "run", "dev", "--", "--host", "0.0.0.0"]

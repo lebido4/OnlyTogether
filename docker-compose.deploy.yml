@@ -116,8 +116,8 @@ services:
       CHAT_SERVICE_URL: http://chat-service:3003
       REALTIME_SERVICE_URL: http://realtime-service:3004
       FRONTEND_URL: ${FRONTEND_URL}
-    ports:
-      - "8080:8080"
+    expose:
+      - "8080"
     depends_on:
       - auth-service
       - room-service
@@ -127,13 +127,28 @@ services:
   frontend:
     image: ${FRONTEND_IMAGE}
     restart: unless-stopped
-    environment:
-      VITE_PUBLIC_ORIGIN: ${VITE_PUBLIC_ORIGIN}
-      VITE_API_URL: ${VITE_API_URL}
-      VITE_SOCKET_URL: ${VITE_SOCKET_URL}
-    ports:
-      - "5173:5173"
+    expose:
+      - "80"
     depends_on:
+      - api-gateway
+
+  nginx:
+    image: nginx:1.27-alpine
+    restart: unless-stopped
+    environment:
+      NGINX_SERVER_NAME: ${NGINX_SERVER_NAME:-_}
+      NGINX_TLS_CERT: /etc/nginx/tls/tls.crt
+      NGINX_TLS_KEY: /etc/nginx/tls/tls.key
+      NGINX_CLIENT_MAX_BODY_SIZE: ${NGINX_CLIENT_MAX_BODY_SIZE:-1m}
+    ports:
+      - "${NGINX_HTTP_PORT:-80}:80"
+      - "${NGINX_HTTPS_PORT:-443}:443"
+    volumes:
+      - ./deploy/nginx/templates:/etc/nginx/templates:ro
+      - ${NGINX_TLS_CERT_PATH:?Set NGINX_TLS_CERT_PATH}:/etc/nginx/tls/tls.crt:ro
+      - ${NGINX_TLS_KEY_PATH:?Set NGINX_TLS_KEY_PATH}:/etc/nginx/tls/tls.key:ro
+    depends_on:
+      - frontend
       - api-gateway
 
 volumes:

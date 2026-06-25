@@ -3,6 +3,9 @@
   "version": "0.1.0",
   "type": "module",
   "main": "src/index.js",
+  "scripts": {
+    "test:fuzz": "node --test test/*.fuzz.test.js"
+  },
   "dependencies": {
     "jsonwebtoken": "^9.0.2",
     "pg": "^8.11.5",

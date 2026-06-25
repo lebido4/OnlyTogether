@@ -401,6 +401,42 @@ VITE_SOCKET_URL=https://your-api.ngrok.app
 
 `VITE_PUBLIC_ORIGIN` должен совпадать с origin страницы, где открыт iframe. Если переменная не задана, frontend использует `window.location.origin`.
 
+## Фаззинг-Тестирование
+
+Для проверки парсинга пользовательских ссылок на видео добавлены fuzz-тесты `parseVideoSource`. Они генерируют случайные URL, iframe-фрагменты и валидные варианты YouTube, VK Video и RUTUBE, проверяя, что парсер либо возвращает канонический результат, либо завершает обработку контролируемой `AppError` без неожиданных падений.
+
+Локальный запуск:
+
+```bash
+npm run test:fuzz
+```
+
+Параметры можно менять через переменные окружения:
+
+```bash
+FUZZ_SEED=159753 FUZZ_CASES=5000 npm run test:fuzz
+```
+
+В CI fuzz-тесты запускаются в `.github/workflows/build.yml` перед сборкой и публикацией Docker-образов. Если fuzzing находит неконтролируемое исключение, сборка останавливается.
+
+## Production Nginx И TLS
+
+В production compose добавлен сервис `nginx` как единая внешняя точка входа. Он слушает `80` и `443`, перенаправляет HTTP на HTTPS, проксирует frontend на `/`, REST-маршруты `/auth`, `/rooms`, `/me`, `/health` в `api-gateway`, а `/socket.io` - как WebSocket proxy. Frontend-образ собирает статический Vite `dist` и отдаёт его внутренним nginx; `api-gateway` и `frontend` больше не публикуют порты наружу в `docker-compose.deploy.yml`.
+
+На сервере должны существовать TLS-файлы, например от Let's Encrypt. Для GitHub environment нужно задать переменные:
+
+```env
+NGINX_SERVER_NAME=onlytogether.example.com
+NGINX_TLS_CERT_PATH=/etc/letsencrypt/live/onlytogether.example.com/fullchain.pem
+NGINX_TLS_KEY_PATH=/etc/letsencrypt/live/onlytogether.example.com/privkey.pem
+FRONTEND_URL=https://onlytogether.example.com
+VITE_PUBLIC_ORIGIN=https://onlytogether.example.com
+VITE_API_URL=https://onlytogether.example.com
+VITE_SOCKET_URL=https://onlytogether.example.com
+```
+
+Во время deploy workflow копирует `deploy/nginx` вместе с `docker-compose.deploy.yml` и `.env.deploy`, после чего `docker compose` поднимает nginx с TLS-конфигурацией.
+
 ## Логирование И Трассировка
 
 Все backend-сервисы пишут структурные JSON-логи только в stdout/stderr. Обычные события пишутся в stdout с `level: "info"`, ошибки пишутся в stderr с `level: "error"`. В каждой записи есть `time`, `service`, `message` и полезные поля события.

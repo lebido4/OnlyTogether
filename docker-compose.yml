@@ -139,13 +139,13 @@ services:
     build:
       context: .
       dockerfile: frontend/Dockerfile
+      args:
+        VITE_PUBLIC_ORIGIN: ${VITE_PUBLIC_ORIGIN:-http://localhost:5173}
+        VITE_API_URL: ${VITE_API_URL:-http://localhost:8080}
+        VITE_SOCKET_URL: ${VITE_SOCKET_URL:-http://localhost:8080}
     restart: unless-stopped
-    environment:
-      VITE_PUBLIC_ORIGIN: ${VITE_PUBLIC_ORIGIN:-http://localhost:5173}
-      VITE_API_URL: ${VITE_API_URL:-http://localhost:8080}
-      VITE_SOCKET_URL: ${VITE_SOCKET_URL:-http://localhost:8080}
     ports:
-      - "5173:5173"
+      - "5173:80"
     depends_on:
       - api-gateway
 

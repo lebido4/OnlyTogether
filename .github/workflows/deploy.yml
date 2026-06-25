@@ -62,6 +62,13 @@ jobs:
           VITE_API_URL=${{ vars.VITE_API_URL }}
           VITE_SOCKET_URL=${{ vars.VITE_SOCKET_URL }}
 
+          NGINX_SERVER_NAME=${{ vars.NGINX_SERVER_NAME || '_' }}
+          NGINX_HTTP_PORT=${{ vars.NGINX_HTTP_PORT || '80' }}
+          NGINX_HTTPS_PORT=${{ vars.NGINX_HTTPS_PORT || '443' }}
+          NGINX_TLS_CERT_PATH=${{ vars.NGINX_TLS_CERT_PATH }}
+          NGINX_TLS_KEY_PATH=${{ vars.NGINX_TLS_KEY_PATH }}
+          NGINX_CLIENT_MAX_BODY_SIZE=${{ vars.NGINX_CLIENT_MAX_BODY_SIZE || '1m' }}
+
           AUTH_SERVICE_IMAGE=${AUTH_SERVICE_IMAGE}
           ROOM_SERVICE_IMAGE=${ROOM_SERVICE_IMAGE}
           CHAT_SERVICE_IMAGE=${CHAT_SERVICE_IMAGE}
@@ -77,7 +84,7 @@ jobs:
           username: ${{ secrets.SERVER_USER }}
           key: ${{ secrets.SERVER_SSH_KEY }}
           port: ${{ secrets.SERVER_PORT || 22 }}
-          source: ".env.deploy,docker-compose.deploy.yml"
+          source: ".env.deploy,docker-compose.deploy.yml,deploy/nginx"
           target: "${{ env.DEPLOY_PATH }}"
 
       - name: Deploy on Ubuntu server

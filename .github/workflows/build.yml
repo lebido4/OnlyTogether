@@ -14,7 +14,25 @@ env:
   IMAGE_PREFIX: ghcr.io/${{ github.repository_owner }}/onlytogether
 
 jobs:
+  fuzz:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run fuzz tests
+        run: npm run test:fuzz
+
   build:
+    needs: fuzz
     runs-on: ubuntu-latest
 
     strategy:
